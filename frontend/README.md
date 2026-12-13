@@ -1,8 +1,12 @@
-# React + Vite
+# Frontend (React + Vite)
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+React client for the Form Full Stack app (register, login, protected profile page).
 
-Currently, two official plugins are available:
+See the [root README](../README.md) for the architecture, API reference and setup instructions for both the backend and the frontend.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+Quick start:
+
+```bash
+npm install
+npm run dev
+```
