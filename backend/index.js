@@ -1,45 +1,52 @@
-require('dotenv').config(); 
-
-const express=require('express');
-const app=express();
-const port=5003;
-const mongoose=require('mongoose');
-const formroutes=require('./routes/fileroutes.js');
-const bodyParser = require('body-parser');
+const config = require('./config/config.js');
+const express = require('express');
 const cors = require('cors');
+const mongoose = require('mongoose');
+const userRoutes = require('./routes/userRoutes.js');
 
+const app = express();
 
-
-// Connect to MongoDB
-mongoose.connect('mongodb+srv://pwskills:pwskills@cluster0.zrr81ak.mongodb.net/', {
-    // useNewUrlParser: true,
-    // useUnifiedTopology: true,
-  }).then(() => {
-    console.log('Connected to MongoDB');
-  }).catch((err) => {
-    console.error('MongoDB connection error:', err);
-  });
-
-
-app.use(bodyParser.json());
+app.use(
+  cors({
+    origin: config.clientOrigins,
+    methods: ['GET', 'POST', 'PUT', 'DELETE'],
+    allowedHeaders: ['Content-Type', 'Authorization'],
+  })
+);
 app.use(express.json());
 
-// app.use(cors());
-
-app.get('/',(req,res)=>{
-    console.log(`app running on http://localhost:${port}`);
-    res.send('hello node.js');
+app.get('/', (req, res) => {
+  res.json({ status: 'ok', message: 'Form API is running' });
 });
 
-app.use(cors({
-  origin: '*',  // Replace with your frontend URL
-  methods: ['GET', 'POST','PUT', 'DELETE'],
-  credentials: true,
-  allowedHeaders: ['Content-Type', 'Authorization']
-}));
-app.use(formroutes);
+app.use(userRoutes);
 
-
-app.listen(port,()=>{
-    console.log(`app running on http://localhost:${port}`);
+// Unknown routes
+app.use((req, res) => {
+  res.status(404).json({ message: 'Route not found' });
 });
+
+// Malformed JSON bodies and any unhandled errors
+// eslint-disable-next-line no-unused-vars
+app.use((err, req, res, next) => {
+  if (err.type === 'entity.parse.failed') {
+    return res.status(400).json({ message: 'Invalid JSON body' });
+  }
+  console.error('Unhandled error:', err.message);
+  return res.status(500).json({ message: 'Server error' });
+});
+
+const start = async () => {
+  try {
+    await mongoose.connect(config.mongodbUri);
+    console.log('Connected to MongoDB');
+    app.listen(config.port, () => {
+      console.log(`API listening on http://localhost:${config.port}`);
+    });
+  } catch (error) {
+    console.error('MongoDB connection error:', error.message);
+    process.exit(1);
+  }
+};
+
+start();
